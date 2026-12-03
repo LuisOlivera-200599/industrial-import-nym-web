@@ -1,6 +1,6 @@
 const DEFAULT_IMAGE = "imagenes/optimized/productos/productos-1.webp";
-const PRODUCT_IMAGES_BUCKET = "product-images";
-const BRAND_LOGOS_BUCKET = "brand-logos";
+const PRODUCT_IMAGES_BUCKET = "nin-product-images";
+const BRAND_LOGOS_BUCKET = "nin-brand-logos";
 const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_PRODUCT_IMAGE_SIZE = 4 * 1024 * 1024;
 const MAX_BRAND_LOGO_SIZE = 2 * 1024 * 1024;

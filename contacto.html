@@ -928,7 +928,7 @@
           };
 
           if (window.nymSupabase) {
-            const { error } = await window.nymSupabase.from("contact_leads").insert([leadPayload]);
+            const { error } = await window.nymSupabase.rpc("submit_nin_contact", { payload: leadPayload });
 
             if (error) {
               console.error("Error guardando lead:", error);

@@ -2,8 +2,8 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 
 const DEFAULT_IMAGE = "imagenes/optimized/productos/productos-1.webp";
-const PRODUCT_IMAGES_BUCKET = "product-images";
-const BRAND_LOGOS_BUCKET = "brand-logos";
+const PRODUCT_IMAGES_BUCKET = "nin-product-images";
+const BRAND_LOGOS_BUCKET = "nin-brand-logos";
 const PAGE_SIZES = [25, 50, 100];
 const STOCK_STATUSES = ["Disponible", "Bajo pedido", "Sin stock"];
 const LEAD_STATUSES = [
@@ -29,21 +29,6 @@ async function uploadProductImageAsset(productId, file) {
   const { data } = getClient().storage.from(PRODUCT_IMAGES_BUCKET).getPublicUrl(path);
   if (!data?.publicUrl) throw new Error("Supabase no devolvio URL publica de la imagen.");
   return data.publicUrl;
-}
-
-function getSignupClient() {
-  if (!window.supabase || !window.NYM_SUPABASE_URL || !window.NYM_SUPABASE_PUBLISHABLE_KEY) {
-    throw new Error("Config Supabase no disponible para crear usuarios.");
-  }
-
-  return window.supabase.createClient(window.NYM_SUPABASE_URL, window.NYM_SUPABASE_PUBLISHABLE_KEY, {
-    auth: {
-      persistSession: false,
-      autoRefreshToken: false,
-      detectSessionInUrl: false,
-      storageKey: `nym-admin-signup-${Date.now()}`,
-    },
-  });
 }
 
 function cleanText(value) {
@@ -253,7 +238,7 @@ function AdminApp() {
         setUser(session.user);
         const { data: isAdmin, error: adminError } = await client.rpc("is_admin");
         if (adminError || isAdmin !== true) {
-          setAdminBlocked("Tu usuario inicio sesion, pero no esta autorizado en admin_users. Agrega este correo como admin en Supabase o entra con un usuario autorizado.");
+          setAdminBlocked("Tu cuenta no tiene permisos de administración de NIN. Puedes consultar tus trabajos desde el acceso de empresa.");
           return;
         }
 
@@ -1749,25 +1734,15 @@ function AdminUsersPanel({ users, currentUser, refresh, setNotice }) {
     event.preventDefault();
     const adminEmail = email.trim();
     const adminPassword = password.trim();
-    if (!adminEmail || adminPassword.length < 6) {
-      setLocalMessage("Ingresa correo y una contraseña de minimo 6 caracteres.");
+    if (!adminEmail || adminPassword.length < 8) {
+      setLocalMessage("Ingresa correo y una contraseña de mínimo 8 caracteres.");
       return;
     }
     setSaving(true);
     setLocalMessage("");
     try {
-      const signupClient = getSignupClient();
-      const { error: signupError } = await signupClient.auth.signUp({
-        email: adminEmail,
-        password: adminPassword,
-      });
-
-      if (signupError && !/already registered|already been registered|User already registered/i.test(signupError.message || "")) {
-        throw signupError;
-      }
-
-      const { error } = await getClient().rpc("add_admin_user_by_email", { admin_email: adminEmail });
-      if (error) throw error;
+      const { data: result, error } = await getClient().functions.invoke("nin-admin-users", { body: { email: adminEmail, password: adminPassword } });
+      if (error || result?.error) throw new Error(result?.error || error?.message || "No se pudo crear el acceso.");
       setEmail("");
       setPassword("");
       setNotice("Usuario admin agregado.");

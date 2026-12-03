@@ -191,7 +191,7 @@ async function fetchProducts() {
     const endpoint = new URL(`${supabaseUrl}/rest/v1/products`);
     endpoint.searchParams.set(
       "select",
-      "id,name,description,image_url,stock_status,brand,category,subcategory,brands(name),categories(name)",
+      "id,name,description,image_url,stock_status,brand,category,subcategory,brands,categories",
     );
     endpoint.searchParams.set("is_active", "neq.false");
     endpoint.searchParams.set("order", "created_at.desc");

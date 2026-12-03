@@ -102,7 +102,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   try {
     const { data, error } = await window.nymSupabase
       .from("products")
-      .select("*, brands(name), categories(name, icon)")
+      .select("*")
       .eq("id", id)
       .maybeSingle();
 

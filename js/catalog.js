@@ -104,7 +104,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       estado: "nuevo",
     };
 
-    const { error } = await window.nymSupabase.from("contact_leads").insert([leadPayload]);
+    const { error } = await window.nymSupabase.rpc("submit_nin_contact", { payload: leadPayload });
 
     if (error) throw error;
   }
@@ -547,19 +547,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const to = from + pageSize - 1;
         const { data, error } = await window.nymSupabase
           .from("products")
-          .select(
-            `
-              *,
-              brands (
-                name,
-                logo_url
-              ),
-              categories (
-                name,
-                icon
-              )
-            `,
-          )
+          .select("*")
           .neq("is_active", false)
           .order("created_at", { ascending: false })
           .range(from, to);

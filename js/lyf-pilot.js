@@ -15,18 +15,26 @@ async function refreshAccess() {
   if (version !== refreshVersion) return;
   if (error) { message.textContent = "No se pudo verificar tu membresía."; return; }
   const membership = memberships.find(item => item.empresa_id === ninId);
-  if (!membership) { message.textContent = "Sin acceso a los datos internos de NIN."; return; }
-  const { data: products, error: productsError } = await lyf.rpc("lyf_nin_products");
+  const links = document.createElement("nav");
+  for (const item of memberships) {
+    const link = document.createElement("a");
+    link.textContent = item.empresa_id === ninId ? "NIN DE IMPORTACIÓN INDUSTRIAL" : "CRUMAR-VENTANAS";
+    link.href = item.empresa_id === ninId ? (item.rol === "admin" ? "admin.html" : "#interno") : "https://crumar-prueba.vercel.app/";
+    link.style.display = "block"; links.append(link);
+  }
+  document.getElementById("interno").append(links);
+  if (!membership) { message.textContent = "Selecciona tu empresa para continuar."; return; }
+  const { data: products, count, error: productsError } = await lyf.schema("nin").from("products").select("name,stock_quantity", {count:"exact"}).order("name").limit(50);
   if (version !== refreshVersion) return;
   if (productsError) { message.textContent = "No se pudieron consultar los datos internos."; return; }
-  message.textContent = "NIN · " + membership.rol + " · " + products.length + " productos de muestra";
+  message.textContent = "NIN · " + membership.rol + " · " + count + " productos. Vista de los primeros 50.";
   const table = document.createElement("table");
   const header = document.createElement("tr"); header.append(element("th","Producto"),element("th","Existencias internas")); table.append(header);
   for (const product of products) {
     const row = document.createElement("tr");
     row.append(element("td",product.name),element("td",product.stock_quantity ?? "Sin registrar")); table.append(row);
   }
-  document.getElementById("interno").replaceChildren(table);
+  document.getElementById("interno").append(table);
 }
 document.getElementById("login").addEventListener("submit",async event => {
   event.preventDefault();

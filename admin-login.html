@@ -414,7 +414,7 @@
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="js/supabase-config.js"></script>
+    <script src="js/supabase-config.js?v=lyf-20261203"></script>
 
     <script>
       document.addEventListener("DOMContentLoaded", async () => {
@@ -440,10 +440,24 @@
           if (data.session) {
             localStorage.setItem("nymAdminSession", "active");
             localStorage.setItem("nymAdminUser", data.session.user.email || "admin");
-            window.location.href = "admin.html";
+            const { data: isAdmin } = await window.nymSupabase.rpc("is_admin");
+            window.location.href = isAdmin ? "admin.html" : "piloto-lyf.html";
           }
         }
 
+        const magicButton = document.createElement("button");
+        magicButton.type = "button";
+        magicButton.textContent = "Recibir enlace de acceso por correo";
+        magicButton.className = loginBtn.className;
+        form.append(magicButton);
+        magicButton.addEventListener("click", async () => {
+          const email = emailInput.value.trim();
+          if (!email || !emailInput.checkValidity()) { showMessage("error", "Escribe tu correo."); return; }
+          magicButton.disabled = true;
+          const { error } = await window.nymSupabase.auth.signInWithOtp({email, options:{shouldCreateUser:false,emailRedirectTo:location.origin + "/admin-login.html"}});
+          magicButton.disabled = false;
+          showMessage(error ? "error" : "success", error ? "No se pudo enviar el enlace. Inténtalo de nuevo." : "Revisa tu correo para entrar a NIN.");
+        });
         await redirectIfLoggedIn();
 
         form.addEventListener("submit", async (event) => {
@@ -480,9 +494,7 @@
 
           showMessage("success", "Acceso correcto. Redirigiendo al panel...");
 
-          setTimeout(() => {
-            window.location.href = "admin.html";
-          }, 700);
+          await redirectIfLoggedIn();
         });
       });
     </script>

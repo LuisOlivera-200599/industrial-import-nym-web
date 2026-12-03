@@ -413,11 +413,14 @@
       </section>
     </main>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>window.ninPasswordRecovery = new URLSearchParams(location.hash.slice(1)).get("type") === "recovery";</script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.3"></script>
     <script src="js/supabase-config.js?v=lyf-20261203"></script>
+    <script src="js/password-settings.js?v=1"></script>
 
     <script>
       document.addEventListener("DOMContentLoaded", async () => {
+        if (await window.configureNinPassword()) return;
         const form = document.getElementById("admin-login-form");
         const emailInput = document.getElementById("admin-email");
         const passwordInput = document.getElementById("admin-password");
@@ -450,6 +453,20 @@
         magicButton.textContent = "Recibir enlace de acceso por correo";
         magicButton.className = loginBtn.className;
         form.append(magicButton);
+        const resetButton = document.createElement("button");
+        resetButton.type = "button";
+        resetButton.className = loginBtn.className;
+        resetButton.textContent = "Crear o recuperar mi contraseña";
+        form.append(resetButton);
+        resetButton.addEventListener("click", async () => {
+          const email = emailInput.value.trim();
+          if (!email || !emailInput.checkValidity()) { showMessage("error", "Escribe tu correo."); return; }
+          resetButton.disabled = true;
+          try {
+            const { error } = await window.nymSupabase.auth.resetPasswordForEmail(email, { redirectTo: location.origin + "/admin-login.html" });
+            showMessage(error ? "error" : "success", error ? "No se pudo enviar el correo. Espera un minuto e inténtalo de nuevo." : "Revisa tu correo para elegir tu contraseña. Solo necesitas este enlace para configurarla o recuperarla.");
+          } finally { resetButton.disabled = false; }
+        });
         magicButton.addEventListener("click", async () => {
           const email = emailInput.value.trim();
           if (!email || !emailInput.checkValidity()) { showMessage("error", "Escribe tu correo."); return; }
@@ -464,7 +481,7 @@
           event.preventDefault();
 
           const email = emailInput.value.trim();
-          const password = passwordInput.value.trim();
+          const password = passwordInput.value;
 
           clearMessage();
 

@@ -404,6 +404,7 @@ function AdminApp() {
               ) : null}
             </div>
             <div className="admin-top-actions">
+              <a className="admin-button" href="admin-login.html?configurar=1">Mi contraseña</a>
               <a className="admin-button" href="productos.html">
                 <i className="fa-solid fa-eye" />
                 Catalogo

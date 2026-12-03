@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Trabajos · Proyectos LyF</title>
+<style>body{font:16px system-ui;margin:0;background:#f4f6fa;color:#172338}main{max-width:960px;margin:40px auto;padding:24px}section{background:white;padding:24px;margin:20px 0;border-radius:12px}input,button{font:inherit;padding:10px;margin:5px}#catalogo{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px}img{width:100%;height:160px;object-fit:contain}td,th{padding:12px;text-align:left}#mensaje{white-space:pre-wrap}</style></head>
+<body><main><h1>TRABAJOS</h1><p>CRUMAR-VENTANAS · NIN DE IMPORTACIÓN INDUSTRIAL</p>
+<section><h2>Muestra de NIN</h2><p>Esta muestra contiene tres productos. El catálogo completo sigue disponible en la web habitual.</p><div id="catalogo"></div></section>
+<section><h2>Acceso de empresa</h2><form id="login"><label>Correo <input id="email" type="email" required autocomplete="email"></label><button>Enviar enlace de acceso</button></form><button id="salir" hidden>Cerrar sesión</button><p id="mensaje" role="status"></p><div id="interno"></div></section>
+<a href="index.html">Volver al catálogo completo</a></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.3"></script>
+<script src="js/lyf-pilot-config.js"></script><script src="js/lyf-pilot.js"></script>
+</body></html>

@@ -1,5 +1,5 @@
 logoutBtn.addEventListener("click", async () => {
-  await window.nymSupabase.auth.signOut();
+  await window.nymSupabase.auth.signOut({ scope: "local" });
   localStorage.removeItem("nymAdminSession");
   localStorage.removeItem("nymAdminUser");
   window.location.href = "admin-login.html";

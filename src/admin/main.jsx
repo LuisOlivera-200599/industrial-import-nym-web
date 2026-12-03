@@ -276,7 +276,7 @@ function AdminApp() {
   ];
 
   async function logout() {
-    await getClient().auth.signOut();
+    await getClient().auth.signOut({ scope: "local" });
     localStorage.removeItem("nymAdminSession");
     localStorage.removeItem("nymAdminUser");
     window.location.href = "admin-login.html";

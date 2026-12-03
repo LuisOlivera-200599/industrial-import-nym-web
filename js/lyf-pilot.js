@@ -41,7 +41,7 @@ document.getElementById("login").addEventListener("submit",async event => {
   const { error } = await lyf.auth.signInWithOtp({email:document.getElementById("email").value.trim(),options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});
   message.textContent = error ? "No se pudo enviar el enlace de acceso. Inténtalo de nuevo." : "Revisa tu correo para abrir el enlace de acceso.";
 });
-document.getElementById("salir").addEventListener("click",async()=>{await lyf.auth.signOut();await refreshAccess();});
+document.getElementById("salir").addEventListener("click",async()=>{await lyf.auth.signOut({scope:"local"});await refreshAccess();});
 lyf.auth.onAuthStateChange(()=>setTimeout(refreshAccess,0));
 lyf.rpc("lyf_catalogo_publico").then(({data,error})=>{
   if(error) { document.getElementById("catalogo").textContent="No se pudo cargar la muestra."; return; }
